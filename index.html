@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>同城生活超市连锁小程序 · 高保真原型</title>
+<style>
+:root{
+  --brand:#E8622C; --brand-d:#C94E1A; --brand-s:#FFF1E9;
+  --green:#2E8B57; --orange:#FF9A2E;
+  --bg:#F6F4EF; --card:#FFFFFF; --text:#262626; --text2:#8A857E; --text3:#B3AEA6;
+  --line:#EFEAE2; --nav-h:58px; --hdr-h:48px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --r:14px; --shadow:0 2px 12px rgba(90,60,30,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;background:#EAE6DF;color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea{font-family:inherit;font-size:inherit;border:0;outline:0;background:none;color:inherit}
+button{cursor:pointer}
+img{display:block;max-width:100%}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ===== Demo shell ===== */
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#F2EEE7 0%,#DFDAD1 100%)}
+.device{position:relative;width:390px;height:844px;max-height:100vh;background:var(--bg);border-radius:44px;box-shadow:0 24px 70px rgba(60,40,20,.28),0 0 0 10px #2B2926,0 0 0 11px #4A4640;overflow:hidden;display:flex;flex-direction:column}
+@media(max-width:520px){.stage{background:var(--bg)}.device{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none}}
+.statusbar{height:calc(28px + var(--safe-t));padding:var(--safe-t) 22px 0;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;flex:none;background:transparent;position:relative;z-index:30}
+.statusbar .sb-r{display:flex;align-items:center;gap:6px;font-size:11px}
+.sb-icons{display:flex;gap:4px;align-items:center}
+.sb-bat{width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative;padding:1.5px}
+.sb-bat::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:5px;background:currentColor;border-radius:0 2px 2px 0}
+.sb-bat i{display:block;height:100%;width:72%;background:currentColor;border-radius:1px}
+
+.screen{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column}
+.hdr{height:var(--hdr-h);flex:none;display:flex;align-items:center;padding:0 12px;background:var(--card);border-bottom:1px solid var(--line);position:relative;z-index:20}
+.hdr .hdr-back{width:40px;height:44px;display:flex;align-items:center;justify-content:center;margin-left:-8px}
+.hdr .hdr-title{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:600;white-space:nowrap}
+.hdr .hdr-r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.page{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;padding-bottom:calc(24px + var(--safe-b));scroll-behavior:smooth}
+.page.with-nav{padding-bottom:calc(var(--nav-h) + 18px + var(--safe-b))}
+.page.with-hdr{}
+.rootnav{height:calc(var(--nav-h) + var(--safe-b));flex:none;display:flex;background:rgba(255,255,255,.98);border-top:1px solid var(--line);position:relative;z-index:25;padding-bottom:var(--safe-b)}
+.rootnav .nv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;min-height:44px;color:var(--text2);font-size:11px}
+.rootnav .nv::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:18px;height:2px;border-radius:2px;background:transparent;transition:.15s}
+.rootnav .nv.on{color:var(--brand);font-weight:600;background:linear-gradient(180deg,var(--brand-s),transparent 75%)}
+.rootnav .nv.on::before{background:var(--brand)}
+
+/* ===== common ===== */
+.wrap{padding:0 14px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.muted{color:var(--text2)}.tiny{font-size:12px}.mini{font-size:11px}
+.row{display:flex;align-items:center}.between{display:flex;align-items:center;justify-content:space-between}
+.grow{flex:1;min-width:0}.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ell2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{color:var(--brand);font-weight:700}.price small{font-size:.72em;font-weight:600}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11px;background:var(--brand-s);color:var(--brand)}
+.tag.g{background:#EAF6EF;color:var(--green)}.tag.o{background:#FFF5E6;color:#C97B10}.tag.gray{background:#F3F1ED;color:var(--text2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:22px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--brand);color:#fff}.btn.pri:active{background:var(--brand-d)}
+.btn.ghost{border:1px solid var(--brand);color:var(--brand);background:#fff}
+.btn.plain{background:#F3F1ED;color:var(--text)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.divider{height:8px;background:var(--bg)}
+.sec{padding:14px}.sec-t{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.sec-t h3{font-size:16px;font-weight:700}.sec-t span{font-size:12px;color:var(--text2)}
+.sectitle{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 10px}
+.sectitle h3{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}
+.sectitle .more{font-size:12px;color:var(--text2)}
+.pill-tabs{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
+.pill{flex:none;height:32px;padding:0 14px;border-radius:16px;background:#fff;color:var(--text2);font-size:13px;display:flex;align-items:center;border:1px solid transparent}
+.pill.on{background:var(--brand);color:#fff;font-weight:600}
+.notice{display:flex;align-items:center;gap:8px;background:#FFF8EE;color:#9A6A22;border-radius:10px;padding:9px 11px;font-size:12px;margin:0 14px}
+.notice .nt{flex:none;font-weight:700;background:#FFE7C2;padding:1px 6px;border-radius:4px}
+
+/* icons */
+.ic{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:100%;height:100%;display:block}
+
+/* search */
+.searchbar{display:flex;align-items:center;gap:8px;height:38px;background:#fff;border-radius:19px;padding:0 12px;color:var(--text2)}
+.searchbar input{flex:1;min-width:0;font-size:13px}
+.searchbar input::placeholder{color:var(--text3)}
+
+/* banner */
+.banner{height:132px;border-radius:var(--r);overflow:hidden;position:relative;margin:0 14px;background:linear-gradient(120deg,#FF9E45,#E8622C 60%,#B8411C)}
+.banner::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.10);right:-30px;top:-50px}
+.banner::after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.08);right:80px;bottom:-45px}
+.banner .btx{position:relative;z-index:2;padding:22px 18px;color:#fff}
+.banner .btx h2{font-size:20px;font-weight:800;letter-spacing:.5px}
+.banner .btx p{font-size:12px;opacity:.9;margin-top:4px}
+.banner .btx .bbtn{margin-top:12px;display:inline-block;background:#fff;color:var(--brand-d);font-size:12px;font-weight:700;padding:5px 12px;border-radius:12px}
+.banner .bdee{position:absolute;right:16px;bottom:12px;z-index:2;font-size:52px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
+.bdots{position:absolute;bottom:9px;left:18px;display:flex;gap:4px;z-index:3}
+.bdots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+.bdots i.on{width:14px;background:#fff}
+
+/* kingkong */
+.kk{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;padding:16px 10px}
+.kk .ki{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;min-height:60px;justify-content:center}
+.kk .ki .kb{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--brand-s)}
+.kk .ki:nth-child(2n) .kb{background:#FFF5E6}
+.kk .ki:nth-child(3n) .kb{background:#EAF6EF}
+
+/* product grid */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.pcard{background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.pcard:active{transform:scale(.985)}
+.pcard .thumb{height:118px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;overflow:hidden}
+.pcard .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.05))}
+.pcard .pinfo{padding:9px 10px 11px}
+.pcard .pname{font-size:13px;font-weight:600;line-height:1.35;height:36px;overflow:hidden}
+.pcard .ptags{display:flex;gap:4px;margin:6px 0 7px;flex-wrap:wrap}
+.pcard .pbot{display:flex;align-items:flex-end;justify-content:space-between}
+.pcard .pbot .price{font-size:17px}
+.pcard .pbot .sales{font-size:11px;color:var(--text3)}
+.addc{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+
+/* merchant */
+.mcard{background:#fff;border-radius:var(--r);padding:12px;display:flex;gap:11px;box-shadow:var(--shadow)}
+.mcard:active{background:#FCFAF7}
+.mlogo{width:62px;height:62px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
+.mname{font-size:15px;font-weight:700;display:flex;align-items:center;gap:5px}
+.mmeta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2);margin-top:5px}
+.mmeta .st{color:#E89422;font-weight:700}
+.mfoods{display:flex;gap:6px;margin-top:8px}
+.mfoods span{font-size:18px;background:#F8F6F2;border-radius:7px;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+
+/* list generic */
+.lrow{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;min-height:56px}
+.lrow:active{background:#FAF8F5}
+.lrow .li-c{width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--brand)}
+.lrow .li-t{flex:1;font-size:14px}
+.lrow .li-v{color:var(--text2);font-size:13px;max-width:56%;text-align:right}
+
+/* bottom action */
+.botact{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + var(--safe-b));display:flex;gap:10px;align-items:center;z-index:22;box-shadow:0 -4px 16px rgba(0,0,0,.04)}
+.botact .btn{flex:1}
+
+/* sheet + toast */
+.mask{position:absolute;inset:0;background:rgba(25,20,15,.42);z-index:60;display:flex;align-items:flex-end;animation:fade .18s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;background:#fff;border-radius:18px 18px 0 0;padding-bottom:var(--safe-b);max-height:78%;overflow-y:auto;animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:16px;font-weight:700;font-size:15px;border-bottom:1px solid var(--line)}
+.sheet .sc{padding:14px}
+.sheet .sf{padding:12px 14px calc(12px + var(--safe-b))}
+.toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(38,32,26,.88);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:90;white-space:nowrap;animation:fade .15s;max-width:80%;text-align:center}
+.banner-global{background:#FFF4D9;color:#9A6A22;font-size:12px;padding:7px 14px;text-align:center;flex:none;z-index:18}
+
+/* skeleton / empty */
+.sk{background:linear-gradient(90deg,#EEEAE4 25%,#F7F5F1 37%,#EEEAE4 63%);background-size:400% 100%;animation:sk 1.4s infinite;border-radius:8px}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px;color:var(--text3);gap:10px}
+.empty .ee{font-size:52px;opacity:.7}
+.empty p{font-size:13px}.empty .btn{margin-top:8px;height:36px;font-size:13px}
+
+/* stepper */
+.stepper{display:flex;align-items:center;gap:9px}
+.stepper b{width:16px;text-align:center;font-size:13px}
+.stepper button{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.stepper button.plus{border-color:var(--brand);color:var(--brand)}
+
+/* timeline */
+.tl{padding:4px 0}
+.tl .ti{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.tl .ti:last-child{padding-bottom:0}
+.tl .ti::before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:1px;background:var(--line)}
+.tl .ti:last-child::before{display:none}
+.tl .dot{width:11px;height:11px;border-radius:50%;background:#D9D4CC;flex:none;margin-top:4px;position:relative;z-index:2}
+.tl .ti.on .dot{background:var(--brand);box-shadow:0 0 0 3px var(--brand-s)}
+.tl .tt{font-size:13px}.tl .tt b{font-weight:600}.tl .tt .tm{font-size:11px;color:var(--text3);margin-top:2px}
+.tl .ti:not(.on) .tt{color:var(--text3)}
+
+/* status banner in detail */
+.stbanner{padding:20px 16px;color:#fff;display:flex;align-items:center;gap:12px}
+.stbanner .si{font-size:32px}
+.stbanner h2{font-size:19px;font-weight:700}
+.stbanner p{font-size:12px;opacity:.88;margin-top:3px}
+
+/* form */
+.form{padding:0 14px}
+.fitem{display:flex;align-items:center;gap:12px;background:#fff;padding:14px;border-bottom:1px solid var(--line);min-height:52px}
+.fitem label{width:76px;flex:none;color:var(--text2);font-size:13px}
+.fitem input,.fitem textarea{flex:1;font-size:14px;min-width:0}
+.fitem textarea{resize:none;height:80px;padding-top:2px}
+.fitem .req{color:var(--brand)}
+
+/* address card */
+.addr{background:#fff;border-radius:var(--r);padding:14px;margin:12px 14px;position:relative;border:1px solid transparent}
+.addr.on{border-color:var(--brand);background:#FFFBF8}
+.addr .an{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.addr .aa{font-size:13px;color:var(--text2);margin-top:5px;line-height:1.5}
+.addr .ab{display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--text2)}
+
+/* tabs underline */
+.utabs{display:flex;background:#fff;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+.utabs .ut{flex:1;min-width:60px;text-align:center;padding:12px 8px;font-size:13px;color:var(--text2);position:relative;white-space:nowrap}
+.utabs .ut.on{color:var(--brand);font-weight:700}
+.utabs .ut.on::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:22px;height:2px;background:var(--brand);border-radius:2px}
+
+/* category layout */
+.catlayout{display:flex;height:100%;min-height:calc(844px - 28px)}
+.catleft{width:88px;background:#F2EFEA;flex:none;overflow-y:auto}
+.catleft .cl{padding:16px 8px;font-size:13px;color:var(--text2);text-align:center;position:relative}
+.catleft .cl.on{background:#fff;color:var(--brand);font-weight:700}
+.catleft .cl.on::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--brand);border-radius:2px}
+.catright{flex:1;overflow-y:auto;padding:12px}
+.catright h4{font-size:14px;margin:4px 0 10px}
+.cat-right-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cp{background:#fff;border-radius:10px;padding:8px;overflow:hidden}
+.cp .t{height:72px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:34px}
+.cp .n{font-size:12px;font-weight:600;margin-top:6px;height:32px;overflow:hidden;line-height:1.35}
+.cp .p{font-size:15px;color:var(--brand);font-weight:700;margin-top:4px}
+
+/* spec chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:8px;background:#F6F4F0;font-size:13px;border:1px solid transparent}
+.chip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-s);font-weight:600}
+
+/* coupon */
+.coupon{display:flex;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow)}
+.coupon .cl{width:96px;background:linear-gradient(135deg,#FFF0E6,#FFE1CE);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--brand);position:relative}
+.coupon .cl b{font-size:24px}.coupon .cl span{font-size:11px}
+.coupon .cr{flex:1;padding:12px 14px}
+.coupon .cr h4{font-size:14px}.coupon .cr p{font-size:11px;color:var(--text2);margin-top:3px}
+.coupon.used{filter:grayscale(1);opacity:.6}
+
+/* chat */
+.chatmsg{display:flex;gap:9px;margin-bottom:16px;align-items:flex-start}
+.chatmsg.me{flex-direction:row-reverse}
+.chatmsg .av{width:34px;height:34px;border-radius:50%;background:var(--brand-s);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.chatmsg .bub{max-width:72%;background:#fff;padding:10px 12px;border-radius:4px 12px 12px 12px;font-size:13px;line-height:1.55}
+.chatmsg.me .bub{background:#FFE9DC;border-radius:12px 4px 12px 12px}
+
+/* district list */
+.ditem{display:flex;align-items:center;gap:10px;padding:14px;background:#fff;border-bottom:1px solid var(--line)}
+.ditem .dn{flex:1;font-size:14px}
+.ditem .dc{font-size:12px;color:var(--text2)}
+.radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #D5D0C8;flex:none;display:flex;align-items:center;justify-content:center}
+.radio.on{border-color:var(--brand);background:var(--brand)}
+.radio.on::after{content:"";width:6px;height:6px;background:#fff;border-radius:50%}
+
+/* spec doc */
+.specbox{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px}
+.specbox h4{font-size:14px;margin-bottom:10px;color:var(--brand)}
+.specbox table{width:100%;border-collapse:collapse;font-size:12px}
+.specbox td,.specbox th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.specbox th{background:#F9F7F3;font-weight:600;white-space:nowrap}
+.specbox ul{padding-left:18px;font-size:12px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="statusbar" id="statusbar">
+      <span id="clock">9:41</span>
+      <div class="sb-r"><span class="sb-icons"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 9h2v2H1zm3-3h2v5H4zm3-3h2v8H7zm3-3h2v11h-2z" fill="currentColor"/></svg><svg width="14" height="12" viewBox="0 0 14 12"><path d="M7 11l6-7A9 9 0 001 4z" fill="currentColor" opacity=".9"/></svg></span><span class="sb-bat"><i></i></span></div>
+    </div>
+    <div class="screen" id="screen"></div>
+  </div>
+</div>
+<script>
+/* ============ SVG icons ============ */
+const PATHS={
+ back:'<path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ home:'<path d="M3 10.5L12 3l9 7.5V21H3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9 21v-7h6v7" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ truck:'<path d="M2 6h11v10H2zM13 9h4l3 3v4h-7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="6" cy="18" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="18" cy="18" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ receipt:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+ user:'<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ location:'<path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ chevron:'<path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ down:'<path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ cart:'<path d="M3 4h2l2.4 11h10L20 7H6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/>',
+ plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ minus:'<path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ check:'<path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ star:'<path d="M12 2l3 6.3 7 .9-5 4.8 1.2 7L12 18l-6.2 3L7 14l-5-4.8 7-.9z" fill="currentColor"/>',
+ clock:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ gift:'<rect x="3" y="9" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M2 9h20M12 9v12M12 9C9 9 6 8 6 5.5 6 4 7 3 8.5 3 10.5 3 12 6 12 9zm0 0c3 0 6-1 6-3.5C18 4 17 3 15.5 3 13.5 3 12 6 12 9z" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ tag:'<path d="M3 12V3h9l9 9-9 9z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/>',
+ edit:'<path d="M4 20h4l11-11-4-4L4 16z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ camera:'<rect x="3" y="6" width="18" height="15" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 6l2-3h4l2 3" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="13.5" r="3.5" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ heart:'<path d="M12 20l-8-8a5 5 0 016-7l2 2 2-2a5 5 0 016 7z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
+ phone:'<path d="M5 3h4l2 5-2.5 1.5a12 12 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8.3-8 10-4.5-1.7-8-5-8-10V6z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8.5 12l2.5 2.5L16 9.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M3 8l9 5 9-5M12 13v8" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+ info:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ refresh:'<path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ wifi:'<path d="M2 8a15 15 0 0120 0M5 12a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 20h.01" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ filter:'<path d="M3 6h18M6 12h12M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ coin:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7v10M9 10h5a2 2 0 010 4H9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ message:'<path d="M4 4h16v12H9l-5 4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
+};
+function I(n,c){return '<span class="ic" style="'+(c?'width:'+c+'px;height:'+c+'px':'')+'"><svg viewBox="0 0 24 24">'+(PATHS[n]||'')+'</svg></span>'}
+
+/* ============ state & data ============ */
+const S={district:'雨花区',districtReady:false,offline:false,homeLoading:true,cat:'休闲零食',orderTab:'all',expressSort:'综合排序',cart:[],selectedDistrict:'雨花区',locationDenied:false,productQty:1,spec:'500g',checkoutDelivery:'快递邮寄',payMethod:'微信支付',coupon:'不使用的优惠券',addr:'1'};
+const DISTRICTS=[
+ {n:'雨花区',s:'雨花生活超市总店 · 1.2km',d:'1.2km'},{n:'天心区',s:'天心生活超市 · 3.4km',d:'3.4km'},
+ {n:'岳麓区',s:'岳麓山生活超市 · 5.8km',d:'5.8km'},{n:'芙蓉区',s:'芙蓉生活超市 · 6.2km',d:'6.2km'},
+ {n:'开福区',s:'开福生活超市 · 8.1km',d:'8.1km'}
+];
+const CATS=[
+ {n:'休闲零食',e:'🍪'},{n:'饮料冲调',e:'🥤'},{n:'粮油调味',e:'🍚'},{n:'生鲜果蔬',e:'🥬'},
+ {n:'日用百货',e:'🧻'},{n:'家居清洁',e:'🧴'},{n:'个护美妆',e:'🧼'},{n:'礼盒套装',e:'🎁'}
+];
+const PRODUCTS=[
+ {id:'p1',n:'清风抽纸 24包',e:'🧻',bg:'linear-gradient(135deg,#E8F0FA,#BBD3EF)',p:39,o:55,s:'销量 2.3万+',t:['自营','包邮'],c:'日用百货',d:['快递邮寄','一件代发']},
+ {id:'p2',n:'金龙鱼调和油 5L',e:'🫒',bg:'linear-gradient(135deg,#FFF2D6,#FFD98A)',p:69,o:89,s:'销量 1.8万+',t:['供应链','限时特惠'],c:'粮油调味',d:['快递邮寄','一件代发']},
+ {id:'p3',n:'三只松鼠坚果礼盒',e:'🥜',bg:'linear-gradient(135deg,#FFE0D0,#EFAF8A)',p:59,o:79,s:'销量 9865',t:['供应链'],c:'休闲零食',d:['快递邮寄','一件代发']},
+ {id:'p4',n:'伊利纯牛奶 250ml×12',e:'🥛',bg:'linear-gradient(135deg,#E8F2FA,#BBD9EF)',p:45,o:62,s:'销量 6521',t:['自营'],c:'饮料冲调',d:['快递邮寄']},
+ {id:'p5',n:'海天生抽酱油 500ml',e:'🍶',bg:'linear-gradient(135deg,#EFE6DA,#D3BCA0)',p:18,o:26,s:'销量 4312',t:['自营','礼盒'],c:'粮油调味',d:['快递邮寄','一件代发']},
+ {id:'p6',n:'农夫山泉矿泉水 24瓶',e:'💧',bg:'linear-gradient(135deg,#D9F0F7,#A6D9EA)',p:35,o:48,s:'销量 3.1万+',t:['供应链','爆款'],c:'饮料冲调',d:['快递邮寄','一件代发']},
+ {id:'p7',n:'维达卷纸 10卷',e:'🧻',bg:'linear-gradient(135deg,#FFF1E0,#FFD9AE)',p:39,o:52,s:'销量 7789',t:['自营'],c:'日用百货',d:['快递邮寄']},
+ {id:'p8',n:'本地新鲜蔬菜礼盒',e:'🥬',bg:'linear-gradient(135deg,#E6F2D8,#BEDC9E)',p:49,o:66,s:'销量 3280',t:['供应链','礼盒'],c:'生鲜果蔬',d:['快递邮寄','一件代发']},
+ {id:'p9',n:'康师傅方便面 5连包',e:'🍜',bg:'linear-gradient(135deg,#FFE0DC,#F2A49C)',p:22,o:32,s:'销量 8921',t:['自营'],c:'休闲零食',d:['快递邮寄']},
+ {id:'p10',n:'云南白药牙膏 2支装',e:'🪥',bg:'linear-gradient(135deg,#E4F0F5,#B6D8E8)',p:36,o:49,s:'销量 5412',t:['自营'],c:'个护美妆',d:['快递邮寄']},
+ {id:'p11',n:'立白洗衣液 2kg',e:'🧴',bg:'linear-gradient(135deg,#E8EAF8,#C2C7EE)',p:42,o:58,s:'销量 1.2万+',t:['供应链'],c:'家居清洁',d:['快递邮寄','一件代发']},
+ {id:'p12',n:'年货礼盒大礼包',e:'🎁',bg:'linear-gradient(135deg,#FFE1E0,#F5A9A6)',p:168,o:228,s:'销量 2150',t:['自营','礼盒'],c:'礼盒套装',d:['快递邮寄','一件代发']}
+];
+const MERCHANTS=[
+ {id:'m1',n:'惠多生活超市（雨花店）',e:'🏪',bg:'linear-gradient(135deg,#FFDCC6,#F5A877)',star:'4.9',dist:'0.8km',time:'30分钟',min:'¥20起送',fee:'免配送费',tags:['日用百货','可自配送'],notice:'本店所有商品同城快送，30分钟达',foods:['🧻','🍜','🧴','🥛']},
+ {id:'m2',n:'百佳便利店（雨花店）',e:'🏬',bg:'linear-gradient(135deg,#E7E0D0,#C7B491)',star:'4.8',dist:'1.5km',time:'38分钟',min:'¥15起送',fee:'配送¥3',tags:['便利商品','第三方配送'],notice:'休闲零食、饮料冲调当日达',foods:['🥤','🍪','🍘','🍋']},
+ {id:'m3',n:'鲜到家生鲜超市',e:'🥬',bg:'linear-gradient(135deg,#D9EDF3,#9FCDE0)',star:'4.7',dist:'2.2km',time:'45分钟',min:'¥30起送',fee:'免配送费',tags:['生鲜','可自配送'],notice:'生鲜蔬果，现买现送',foods:['🐟','🦐','🥬','🍗']},
+ {id:'m4',n:'果鲜生水果店（雨花店）',e:'🍊',bg:'linear-gradient(135deg,#FFEBBF,#FFC168)',star:'4.9',dist:'2.6km',time:'35分钟',min:'¥20起送',fee:'配送¥2',tags:['水果','第三方配送'],notice:'本地鲜果，坏果包赔',foods:['🥭','🍊','🍎','🍇']},
+ {id:'m5',n:'万家福社区超市',e:'🏬',bg:'linear-gradient(135deg,#FFD9CC,#EFA789)',star:'4.6',dist:'3.8km',time:'50分钟',min:'¥25起送',fee:'免配送费',tags:['日用百货','可自配送'],notice:'日用百货齐全，同城闪送',foods:['🧻','🫒','🌾','🎁']}
+];
+const MPRODUCTS={
+ m1:[{id:'mp1',n:'清风抽纸 3包',e:'🧻',bg:'linear-gradient(135deg,#FFF3D8,#FFDFA0)',p:32,o:42,s:'月售 320'},{id:'mp2',n:'康师傅红烧牛肉面',e:'🍜',bg:'linear-gradient(135deg,#FFE0D2,#F2A989)',p:55,o:68,s:'月售 186'},{id:'mp3',n:'蓝月亮洗手液 500g',e:'🧴',bg:'linear-gradient(135deg,#E6F2D8,#BEDC9E)',p:45,o:56,s:'月售 98'}],
+ m2:[{id:'mp4',n:'娃哈哈AD钙奶 4瓶',e:'🥛',bg:'linear-gradient(135deg,#EFE3D6,#CDAF8E)',p:38,o:48,s:'月售 210'},{id:'mp5',n:'旺旺雪饼干 500g',e:'🍘',bg:'linear-gradient(135deg,#F5E7D3,#D9B88C)',p:49,o:62,s:'月售 156'},{id:'mp6',n:'维他柠檬茶 6盒',e:'🍋',bg:'linear-gradient(135deg,#E5EFD8,#BBD49D)',p:88,o:108,s:'月售 76'}],
+ m3:[{id:'mp7',n:'冰鲜鸡胸肉 1kg',e:'🍗',bg:'linear-gradient(135deg,#FFE6D2,#F1B08A)',p:128,o:158,s:'月售 88'},{id:'mp8',n:'鲜活基围虾 500g',e:'🦐',bg:'linear-gradient(135deg,#DCEEF4,#A8D4E6)',p:42,o:52,s:'月售 132'}],
+ m4:[{id:'mp9',n:'本地阳光玫瑰葡萄 1kg',e:'🍇',bg:'linear-gradient(135deg,#EAF0D8,#C2D99E)',p:39,o:55,s:'月售 520'},{id:'mp10',n:'现摘芒果 2kg',e:'🥭',bg:'linear-gradient(135deg,#FFEBC2,#FFC96B)',p:45,o:62,s:'月售 410'}],
+ m5:[{id:'mp11',n:'金龙鱼大米 5kg',e:'🌾',bg:'linear-gradient(135deg,#FFE3D3,#F7B892)',p:72,o:88,s:'月售 265'},{id:'mp12',n:'每日坚果礼盒',e:'🎁',bg:'linear-gradient(135deg,#FFDFD8,#EFAC9C)',p:138,o:168,s:'月售 74'}]
+};
+const ORDERS=[
+ {id:'TK20261128001',status:'shipping',statusText:'配送中',type:'city',shop:'惠多生活超市（雨花店）',bg:'linear-gradient(135deg,#E8622C,#FF9A2E)',items:[{n:'清风抽纸 3包',e:'🧻',p:32,q:1}],total:32,time:'2026-11-28 09:12',courier:'张师傅 138****6621'},
+ {id:'TK20261127002',status:'done',statusText:'已完成',type:'express',shop:'雨花生活超市总店',bg:'linear-gradient(135deg,#2E8B57,#67B585)',items:[{n:'金龙鱼调和油 5L',e:'🫒',p:69,q:1},{n:'三只松鼠坚果礼盒',e:'🥜',p:39,q:1}],total:108,time:'2026-11-27 16:40'},
+ {id:'TK20261126003',status:'pending_pay',statusText:'待付款',type:'city',shop:'果鲜生水果店（雨花店）',bg:'linear-gradient(135deg,#C97B10,#FFA940)',items:[{n:'本地阳光玫瑰葡萄 1kg',e:'🍇',p:39,q:2}],total:78,time:'2026-11-26 11:05'},
+ {id:'TK20261125004',status:'aftersale',statusText:'售后中',type:'express',shop:'雨花生活超市总店',bg:'linear-gradient(135deg,#7A6FC4,#A79CE0)',items:[{n:'维达卷纸 10卷',e:'🧻',p:39,q:1}],total:39,time:'2026-11-25 14:28'}
+];
+const ADDRESSES=[
+ {id:'1',n:'李明',p:'138****1234',a:'湖南省长沙市雨花区人民中路 168 号 3 栋 502',def:true,tag:'家'},
+ {id:'2',n:'李明',p:'138****1234',a:'湖南省长沙市雨花区芙蓉南路 256 号 写字楼 8F',def:false,tag:'公司'}
+];
+const COUPONS=[{n:'满 100 减 20',d:'全场自营商品可用 · 12月31日到期',v:'满100减20'},{n:'新客立减 10 元',d:'首单可用 · 长期有效',v:'立减10'},{n:'同城快送 5 元券',d:'入驻商户订单可用 · 12月15日到期',v:'立减5'}];
+
+/* ============ helpers ============ */
+function money(v){return '<span class="price"><small>¥</small>'+v+'</span>'}
+function toast(msg){const s=document.getElementById('screen');let t=document.querySelector('.toast');if(t)t.remove();t=document.createElement('div');t.className='toast';t.textContent=msg;s.appendChild(t);setTimeout(()=>{t.remove()},1800)}
+function openSheet(title,body,footer){closeSheet();const s=document.getElementById('screen');const m=document.createElement('div');m.className='mask';m.id='curMask';m.onclick=e=>{if(e.target===m)closeSheet()};m.innerHTML='<div class="sheet" onclick="event.stopPropagation()"><div class="sh"><span>'+title+'</span><span onclick="closeSheet()" style="color:var(--text2)">'+I('close',20)+'</span></div><div class="sc">'+body+'</div>'+(footer?'<div class="sf">'+footer+'</div>':'')+'</div>';s.appendChild(m)}
+function closeSheet(){const m=document.getElementById('curMask');if(m)m.remove()}
+function statusBarHTML(){return ''}
+
+/* ============ router ============ */
+let stack=[{id:'home',p:{}}];
+const PAGES={};
+function go(id,p){stack.push({id:id,p:p||{}});closeSheet();render()}
+function back(){if(stack.length>1)stack.pop();else toast('已在首页');render()}
+function rootTo(id){stack=[{id:id,p:{}}];closeSheet();render()}
+function rerender(){render()}
+function render(){
+  const cur=stack[stack.length-1],def=PAGES[cur.id];
+  if(!def){console.error('未注册路由',cur.id);return}
+  const isRoot=def.level==='root',immersive=def.level==='immersive';
+  const sb=document.getElementById('statusbar');
+  sb.style.background=def.sbColor||'transparent';sb.style.color=def.sbLight?'#fff':'var(--text)';
+  sb.style.display=immersive?'none':'flex';
+  let h='';
+  if(!isRoot&&!immersive)h='<div class="hdr"><button class="hdr-back" onclick="back()">'+I('back',22)+'</button><span class="hdr-title">'+(def.title||'')+'</span>'+(def.hdrRight?'<div class="hdr-r">'+def.hdrRight+'</div>':'')+'</div>';
+  const gl=S.offline?'<div class="banner-global">'+I('wifi',14)+' 当前网络不稳定，提交内容已本地保存，恢复后自动同步</div>':'';
+  let body='';try{body=def.render(cur.p||{})}catch(e){console.error('页面渲染失败',cur.id,e);body='<div class="empty"><div class="ee">⚠️</div><p>页面加载失败</p></div>'}
+  const bot=def.bottom?'<div class="botact" style="bottom:0">'+def.bottom(cur.p||{})+'</div>':'';
+  document.getElementById('screen').innerHTML=gl+h+'<div class="page '+(isRoot?'with-nav':'')+'" id="pageBody">'+body+'</div>'+(isRoot?rootNavHTML():'')+bot;
+  if(def.onShow){try{def.onShow(cur.p||{})}catch(e){console.error('onShow失败',cur.id,e)}}
+  // scroll to top except explicit restore
+  const pb=document.getElementById('pageBody');if(pb)pb.scrollTop=0;
+}
+function rootNavHTML(){
+  const cur=stack[stack.length-1].id;
+  const tabs=[['home','首页','home'],['category','分类','grid'],['express','同城快送','truck'],['orders','订单','receipt'],['mine','我的','user']];
+  return '<div class="rootnav">'+tabs.map(t=>{
+    const on=cur===t[0]?' on':'';
+    const badge=t[0]==='orders'?'<span style="position:absolute;top:6px;right:calc(50% - 20px);background:#E8622C;color:#fff;font-size:9px;min-width:14px;height:14px;border-radius:7px;display:flex;align-items:center;justify-content:center;padding:0 3px">1</span>':'';
+    return '<button class="nv'+on+'" data-n="'+t[0]+'" aria-label="'+t[1]+'" onclick="rootTo(\''+t[0]+'\')">'+I(t[2],23)+badge+'<span>'+t[1]+'</span></button>'
+  }).join('')+'</div>';
+}
+function pcardHTML(p){
+  return '<div class="pcard" onclick="go(\'product\',{id:\''+p.id+'\'})"><div class="thumb" style="background:'+p.bg+'">'+p.e+'</div><div class="pinfo"><div class="pname">'+p.n+'</div><div class="ptags">'+p.t.map((t,i)=>'<span class="tag '+(i%2?'g':'')+'">'+t+'</span>').join('')+'</div><div class="pbot"><div>'+money(p.p)+' <span class="sales" style="text-decoration:line-through">¥'+p.o+'</span></div><button class="addc" onclick="event.stopPropagation();addCart(\''+p.id+'\')">'+I('plus',14)+'</button></div></div></div>'
+}
+function merchantHTML(m){
+  return '<div class="mcard" onclick="go(\'shop\',{id:\''+m.id+'\'})"><div class="mlogo" style="background:'+m.bg+'">'+m.e+'</div><div class="grow"><div class="mname">'+m.n+'</div><div class="mmeta"><span class="st">★ '+m.star+'</span><span>📍 '+m.dist+'</span><span>'+m.time+'</span></div><div class="mmeta"><span>'+m.min+'</span><span>·</span><span>'+m.fee+'</span></div><div class="mfoods">'+m.foods.map(f=>'<span>'+f+'</span>').join('')+'</div></div><div style="align-self:center;color:var(--text3)">'+I('chevron',18)+'</div></div>'
+}
+function addCart(id){S.cart.push({id:id,q:1});toast('已加入购物车')}
+
+/* ============ PAGE: home (Root) ============ */
+PAGES.home={level:'root',title:'首页',
+ render(){
+  const loc=S.districtReady
+   ? '<div class="row" style="gap:4px;color:var(--brand);font-weight:600"><span>'+I('location',15)+'</span><span>'+S.district+' · '+DISTRICTS.find(d=>d.n===S.district).s.split(' · ')[1]+'</span></div>'
+   : '<div class="row" style="gap:6px;color:var(--text2)"><span class="sk" style="width:14px;height:14px;border-radius:50%"></span><span>正在获取当前位置…</span></div>';
+  const hot=PRODUCTS.filter(p=>p.t.includes('爆款')||p.t.includes('限时特惠')||p.t.includes('包邮')).slice(0,4);
+  const self=PRODUCTS.filter(p=>!p.t.includes('供应链'));
+  const supply=PRODUCTS.filter(p=>p.t.includes('供应链'));
+  return `
+  <div style="background:linear-gradient(180deg,#FFF6EF 0%,var(--bg) 62%);padding:10px 14px 12px">
+    <div class="between" style="margin-bottom:12px">
+      <button onclick="go('district')" style="display:flex;align-items:center;gap:2px">${loc}${I('down',14)}</button>
+      <div class="row" style="gap:14px"><span onclick="go('service')">${I('message',21)}</span><span onclick="toast('已为您接入在线客服')">${I('phone',20)}</span></div>
+    </div>
+    <div class="searchbar" onclick="go('search')">${I('search',17)}<input placeholder="搜索商品 / 商户 / 品类" readonly></div>
+  </div>
+  ${S.homeLoading?`
+  <div class="wrap"><div class="sk" style="height:132px;border-radius:14px"></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px">${Array(8).fill('<div style="text-align:center"><div class="sk" style="height:46px;border-radius:15px"></div><div class="sk" style="height:10px;margin-top:8px"></div></div>').join('')}</div>
+    <div class="sk" style="height:150px;margin-top:20px;border-radius:14px"></div></div>`
+  :`
+  <div class="banner">
+    <div class="btx"><h2>同城生活超市 · 好物到家</h2><p>连锁自营 · 快递到家 · 同城快送</p><span class="bbtn">立即逛逛 ›</span></div>
+    <div class="bdee">🎁</div><div class="bdots"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div style="height:12px"></div>
+  <div class="card wrap" style="padding:14px 8px 6px;margin:0 14px">
+    <div class="kk">${CATS.map(c=>`<div class="ki" onclick="go('category')"><div class="kb">${c.e}</div><span>${c.n}</span></div>`).join('')}</div>
+  </div>
+  <div style="height:12px"></div>
+  <div class="notice"><span class="nt">公告</span><span>本店商品涵盖日用、生鲜、零食等生活品类，同城快送订单 30-50 分钟送达</span>${I('chevron',14)}</div>
+  <div style="height:12px"></div>
+  <div style="margin:0 14px;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#2E8B57,#57AD7C);padding:14px 16px;color:#fff;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)" onclick="rootTo('express')">
+    <div style="font-size:34px">🛵</div>
+    <div class="grow"><div style="font-size:16px;font-weight:700">同城快送 · 附近商户</div><div style="font-size:11px;opacity:.9;margin-top:3px">${S.district} ${DISTRICTS.find(d=>d.n===S.district).d} 内 ${MERCHANTS.length} 家入驻商户</div></div>
+    <div style="background:#fff;color:var(--green);font-size:12px;font-weight:700;padding:7px 12px;border-radius:16px">去逛逛</div>
+  </div>
+  <div style="height:16px"></div>
+  <div class="sectitle"><h3>🔥 限时秒杀</h3><span class="more" onclick="go('search')">更多 ›</span></div>
+  <div style="display:flex;gap:10px;padding:0 14px;overflow-x:auto">${hot.map(p=>`<div class="card" style="flex:none;width:118px;padding:8px" onclick="go('product',{id:'${p.id}'})"><div style="height:70px;border-radius:8px;background:${p.bg};display:flex;align-items:center;justify-content:center;font-size:34px">${p.e}</div><div style="font-size:12px;font-weight:600;margin-top:6px" class="ell">${p.n}</div><div style="margin-top:4px">${money(p.p)} <s style="font-size:10px;color:var(--text3)">¥${p.o}</s></div></div>`).join('')}</div>
+  <div style="height:16px"></div>
+  <div class="sectitle"><h3>🏪 连锁自营 · 邮寄到家</h3><span class="more">快递 / 一件代发</span></div>
+  <div class="pgrid">${self.slice(0,6).map(pcardHTML).join('')}</div>
+  <div style="height:18px"></div>
+  <div class="sectitle"><h3>📦 供应链优选</h3><span class="more">产地直供 · 一件代发</span></div>
+  <div class="pgrid">${supply.slice(0,4).map(pcardHTML).join('')}</div>
+  <div style="height:18px"></div>
+  <div class="wrap"><div style="background:#F3F1ED;border-radius:10px;padding:12px;color:var(--text2);font-size:11px;line-height:1.7">${I('shield',15)} 平台说明：总平台不直接售卖商品，本页商品由「${S.district}连锁店」独立运营；入驻商户商品请前往同城快送专区。</div></div>
+  <div style="height:18px"></div>`}
+`;
+ },
+ onShow(){
+  if(!window._homeTimers){window._homeTimers=true;
+   setTimeout(()=>{S.districtReady=true;rerender()},700);
+   setTimeout(()=>{S.homeLoading=false;rerender()},1000);
+  }
+  if(!S.districtReady&&!window._locTimer){window._locTimer=setTimeout(()=>{S.districtReady=true;rerender()},700)}
+ }
+};
+
+/* ============ PAGE: category (Root) ============ */
+PAGES.category={level:'root',title:'分类',
+ render(){
+  const list=PRODUCTS.filter(p=>p.c===S.cat);
+  return `<div style="padding:10px 14px 12px;background:#fff"><div class="searchbar" onclick="go('search')">${I('search',17)}<input placeholder="搜索商品 / 商户 / 品类" readonly></div></div>
+  <div style="display:flex;height:calc(100vh - 150px);min-height:520px">
+    <div class="catleft">${CATS.map(c=>`<div class="cl ${S.cat===c.n?'on':''}" onclick="S.cat='${c.n}';rerender()">${c.e} ${c.n}</div>`).join('')}</div>
+    <div class="catright"><h4>${S.cat}</h4><div class="tag gray" style="margin-bottom:10px">连锁自营 + 供应链选品 · 支持快递 / 一件代发</div>
+      <div class="cat-right-grid">${list.length?list.map(p=>`<div class="cp" onclick="go('product',{id:'${p.id}'})"><div class="t" style="background:${p.bg}">${p.e}</div><div class="n">${p.n}</div><div class="p">¥${p.p}</div></div>`).join(''):'<div class="empty" style="grid-column:1/3"><p>该分类暂无商品</p></div>'}</div>
+      <div style="text-align:center;color:var(--text3);font-size:11px;padding:20px 0">— 以上商品由 ${S.district} 连锁店提供 —</div>
+    </div>
+  </div>`;
+ }
+};
+
+/* ============ PAGE: express (Root) ============ */
+PAGES.express={level:'root',title:'同城快送',
+ render(){
+  let list=[...MERCHANTS];
+  if(S.expressSort==='距离最近')list.sort((a,b)=>parseFloat(a.dist)-parseFloat(b.dist));
+  if(S.expressSort==='评分最高')list.sort((a,b)=>parseFloat(b.star)-parseFloat(a.star));
+  if(S.expressSort==='配送最快')list.sort((a,b)=>parseInt(a.time)-parseInt(b.time));
+  return `<div style="background:linear-gradient(135deg,#E8622C,#FF9A2E);padding:12px 14px 16px;color:#fff">
+    <div class="row" style="gap:4px;font-size:12px;opacity:.92">${I('location',14)} ${S.district} · 已为您匹配附近入驻商户</div>
+    <div class="searchbar" style="margin-top:10px;color:var(--text2)" onclick="go('search')">${I('search',17)}<input placeholder="搜索附近商户 / 同城商品" readonly></div>
+  </div>
+  <div class="pill-tabs">${['综合排序','距离最近','评分最高','配送最快'].map(t=>`<div class="pill ${S.expressSort===t?'on':''}" onclick="S.expressSort='${t}';rerender()">${t}</div>`).join('')}<div class="pill" onclick="expressFilter()">${I('filter',14)} 筛选</div></div>
+  <div class="notice" style="margin-bottom:12px"><span class="nt">规则</span><span>入驻商户仅售自有商品，全部同城快送，不支持快递邮寄</span></div>
+  <div class="wrap" style="display:flex;flex-direction:column;gap:10px">${list.map(merchantHTML).join('')}</div>
+  <div style="text-align:center;color:var(--text3);font-size:11px;padding:18px">— 共 ${list.length} 家入驻商户 —</div>`;
+ }
+};
+function expressFilter(){
+ openSheet('筛选商户',`<div class="spec-t" style="font-weight:600;margin-bottom:10px">配送方式</div>
+  <div class="chips"><span class="chip" onclick="this.classList.toggle('on')">商户自配送</span><span class="chip" onclick="this.classList.toggle('on')">第三方配送</span></div>
+  <div style="font-weight:600;margin:16px 0 10px">起送价</div>
+  <div class="chips"><span class="chip on" onclick="chipOne(this)">不限</span><span class="chip" onclick="chipOne(this)">¥20 以内</span><span class="chip" onclick="chipOne(this)">¥30 以内</span></div>`,
+ `<button class="btn ghost" onclick="closeSheet()">重置</button><button class="btn pri" onclick="closeSheet();toast('已应用筛选条件')">查看结果</button>`);
+}
+function chipOne(el){[...el.parentNode.children].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+
+/* ============ PAGE: shop (Task) ============ */
+PAGES.shop={level:'task',title:'商户店铺',
+ render(p){
+  const m=MERCHANTS.find(x=>x.id===p.id)||MERCHANTS[0];
+  const goods=MPRODUCTS[m.id]||[];
+  return `<div style="background:linear-gradient(135deg,${m.bg});padding:16px;color:#4A3A2A;display:flex;gap:12px;align-items:center">
+    <div style="width:62px;height:62px;border-radius:14px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:34px">${m.e}</div>
+    <div class="grow"><div style="font-size:17px;font-weight:800">${m.n}</div><div style="font-size:12px;margin-top:4px">★ ${m.star} · 📍 ${m.dist} · ${m.time} · ${m.min}</div><div style="font-size:11px;margin-top:3px">${m.tags.map(t=>'<span class="tag" style="margin-right:4px">'+t+'</span>').join('')}</div></div>
+  </div>
+  <div class="notice" style="margin:12px 14px">${I('truck',16)} <span>${m.notice}</span></div>
+  <div class="utabs"><div class="ut on">商品</div><div class="ut" onclick="toast('评价功能演示中')">评价</div><div class="ut" onclick="toast('商家资质：已通过平台审核')">商家</div></div>
+  <div style="padding:14px">
+    <div class="sec-t"><h3>店内商品</h3><span>全部为商户自有商品 · 同城快送</span></div>
+    <div class="pgrid" style="padding:0">${goods.map(g=>`<div class="pcard" onclick="go('product',{id:'${g.id}',mid:'${m.id}'})"><div class="thumb" style="background:${g.bg}">${g.e}</div><div class="pinfo"><div class="pname">${g.n}</div><div class="ptags"><span class="tag g">同城快送</span><span class="tag gray">${g.s}</span></div><div class="pbot"><div>${money(g.p)}</div><button class="addc" onclick="event.stopPropagation();addCart('${g.id}')">${I('plus',14)}</button></div></div></div>`).join('')}</div>
+    <div style="margin-top:16px;background:#F7F5F1;border-radius:10px;padding:12px;font-size:11px;color:var(--text2);line-height:1.7">${I('info',14)} 该商户归属「${S.district}连锁店」管理，订单资金按总平台提点 → 连锁店提点 → 商户到账链路合规分账。</div>
+  </div>`;
+ },
+ bottom(){return `<div style="display:flex;align-items:center;gap:10px;width:100%">
+   <div onclick="go('cart')" style="position:relative">${I('cart',26)}<span style="position:absolute;top:-4px;right:-6px;background:var(--brand);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center">${S.cart.length}</span></div>
+   <div class="grow"><div style="font-size:12px;color:var(--text2)">${S.cart.length?'已选 '+S.cart.length+' 件':'购物车为空'}</div><div>${money(S.cart.reduce((a,c)=>a+(PRODUCTS.concat(Object.values(MPRODUCTS).flat()).find(x=>x.id===c.id)||{p:0}).p*c.q,0))}</div></div>
+   <button class="btn pri" onclick="go('checkout')">去结算</button></div>`}
+};
+
+/* ============ PAGE: product (Task) ============ */
+PAGES.product={level:'task',title:'商品详情',
+ render(p){
+  const all=PRODUCTS.concat(Object.values(MPRODUCTS).flat());
+  const g=all.find(x=>x.id===p.id)||PRODUCTS[0];
+  const isCity=!!p.mid;
+  const deliv=isCity?['同城快送']:g.d;
+  return `<div style="height:240px;background:${g.bg};display:flex;align-items:center;justify-content:center;font-size:110px;position:relative">
+    <span style="position:absolute;top:12px;right:12px;background:rgba(255,255,255,.75);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center" onclick="toast('已收藏')">${I('heart',19)}</span>
+  </div>
+  <div class="card" style="margin:-14px 14px 0;position:relative;padding:14px;border-radius:14px">
+    <div>${money(g.p)} <s style="color:var(--text3);font-size:12px">¥${g.o}</s> <span class="tag o" style="margin-left:6px">${isCity?'同城价':'超市直发价'}</span></div>
+    <h2 style="font-size:17px;font-weight:700;margin:8px 0 6px">${g.n}</h2>
+    <div class="muted tiny">${g.s||'月售 120'} · ${isCity?'同城快送 30-50 分钟达':'快递邮寄 / 一件代发'}</div>
+    <div class="row" style="gap:6px;margin-top:10px">${g.t?(g.t).map(t=>`<span class="tag ${t==='供应链'?'g':''}">${t}</span>`).join(''):'<span class="tag g">商户自营</span>'}</div>
+  </div>
+  <div class="card" style="margin:10px 14px;padding:12px 14px">
+    <div class="fitem" style="padding:4px 0;border:0"><label>配送</label><div class="grow tiny">${deliv.map(d=>`<span class="tag gray" style="margin-right:5px">${d}</span>`).join('')}<div class="muted mini" style="margin-top:5px">${isCity?'由入驻商户自配送或呼叫第三方配送':'由连锁店发货，全国包邮（偏远地区除外）'}</div></div></div>
+    <div class="fitem" style="padding:10px 0 4px;border:0"><label>规格</label><div class="grow" id="specChips"><div class="chips">${['500g','1000g','礼盒装'].map(s=>`<span class="chip ${S.spec===s?'on':''}" onclick="S.spec='${s}';rerender()">${s}</span>`).join('')}</div></div></div>
+    <div class="fitem" style="padding:8px 0 0;border:0"><label>数量</label><div class="stepper"><button onclick="S.productQty=Math.max(1,S.productQty-1);rerender()">${I('minus',13)}</button><b>${S.productQty}</b><button class="plus" onclick="S.productQty++;rerender()">${I('plus',13)}</button></div></div>
+  </div>
+  <div class="card" style="margin:10px 14px;padding:14px" onclick="toast('店铺信息演示中')"><div class="between"><div class="row" style="gap:10px"><span style="font-size:26px">${isCity?'🏪':'🏬'}</span><div><div style="font-weight:700">${isCity?'入驻商户商品':'区县连锁店自营商品'}</div><div class="tiny muted">${S.district} · ${isCity?'同城快送专区':'连锁店主页'}</div></div></div>${I('chevron',18)}</div></div>
+  <div class="card" style="margin:10px 14px;padding:14px"><div class="sec-t"><h3>商品详情</h3></div><div class="muted" style="font-size:13px;line-height:1.8">精选优质生活商品，品质保障，严格品控。${isCity?'由本地入驻商户当日备货，同城快送达。':'由区县连锁店自营或供应链一件代发，支持快递邮寄。'}<br>平台严格把控商品品类，违禁品类禁止上架。</div><div style="height:110px;border-radius:10px;background:${g.bg};display:flex;align-items:center;justify-content:center;font-size:54px;margin-top:10px">${g.e}</div></div>
+  <div style="height:16px"></div>`;
+ },
+ bottom(p){return `<button class="btn ghost" style="flex:0 0 120px" onclick="addCart('${p.id}');toast('已加入购物车')">加入购物车</button><button class="btn pri" onclick="addCart('${p.id}');go('checkout')">立即购买</button>`}
+};
+
+/* ============ PAGE: cart (Task) ============ */
+PAGES.cart={level:'task',title:'购物车',
+ render(){
+  if(!S.cart.length)return `<div class="empty"><div class="ee">🛒</div><p>购物车还是空的</p><button class="btn ghost" onclick="rootTo('home')">去逛逛</button></div>`;
+  const all=PRODUCTS.concat(Object.values(MPRODUCTS).flat());
+  return `<div class="wrap" style="padding-top:12px;display:flex;flex-direction:column;gap:10px">
+   <div class="card" style="padding:12px 14px"><div class="row" style="gap:8px;font-weight:700">${I('box',18)} ${S.district}连锁店 / 入驻商户商品</div></div>
+   ${S.cart.map((c,i)=>{const g=all.find(x=>x.id===c.id)||PRODUCTS[0];return `<div class="card" style="padding:12px;display:flex;gap:10px;align-items:center">
+     <div style="width:72px;height:72px;border-radius:9px;background:${g.bg};display:flex;align-items:center;justify-content:center;font-size:36px;flex:none">${g.e}</div>
+     <div class="grow"><div style="font-weight:600;font-size:13px" class="ell2">${g.n}</div><div class="muted mini">${S.spec}</div><div class="between" style="margin-top:6px"><div>${money(g.p)}</div><div class="stepper"><button onclick="changeQty(${i},-1)">${I('minus',13)}</button><b>${c.q}</b><button class="plus" onclick="changeQty(${i},1)">${I('plus',13)}</button></div></div></div>
+     <span onclick="S.cart.splice(${i},1);rerender()" style="color:var(--text3);align-self:flex-start">${I('trash',18)}</span>
+   </div>`}).join('')}
+   <div style="background:#F7F5F1;border-radius:10px;padding:12px;font-size:11px;color:var(--text2)">订单满 99 元包邮，连锁店商品支持快递邮寄 / 一件代发；入驻商户商品仅支持同城快送。</div>
+  </div>`;
+ },
+ bottom(){const all=PRODUCTS.concat(Object.values(MPRODUCTS).flat());const total=S.cart.reduce((a,c)=>a+(all.find(x=>x.id===c.id)||{p:0}).p*c.q,0);
+  return `<div class="grow"><span class="muted tiny">合计 </span>${money(total)}<div class="mini muted">已优惠 ¥${S.cart.length*3}</div></div><button class="btn pri" onclick="go('checkout')">结算(${S.cart.reduce((a,c)=>a+c.q,0)})</button>`}
+};
+function changeQty(i,d){S.cart[i].q+=d;if(S.cart[i].q<1)S.cart.splice(i,1);rerender()}
+
+/* ============ PAGE: checkout (Task) ============ */
+PAGES.checkout={level:'task',title:'确认订单',
+ render(){
+  const all=PRODUCTS.concat(Object.values(MPRODUCTS).flat());
+  const a=ADDRESSES.find(x=>x.id===S.addr)||ADDRESSES[0];
+  const goods=S.cart.length?S.cart:[{id:'p1',q:1},{id:'p6',q:1}];
+  const subtotal=goods.reduce((s,c)=>s+(all.find(x=>x.id===c.id)||{p:0}).p*c.q,0);
+  const fee=S.checkoutDelivery==='同城快送'?3:0;
+  return `<div class="wrap" style="padding-top:12px;display:flex;flex-direction:column;gap:10px">
+   <div class="card" style="padding:14px" onclick="go('address')"><div class="between"><div><div style="font-weight:700;font-size:15px">${a.n} <span class="muted" style="font-weight:400">${a.p}</span> <span class="tag">${a.tag}</span></div><div class="tiny muted" style="margin-top:5px">${a.a}</div></div>${I('chevron',18)}</div></div>
+   <div class="card" style="padding:14px">
+     <div class="sec-t" style="margin-bottom:8px"><h3>${S.district}连锁店</h3><span>商品清单</span></div>
+     ${goods.map(c=>{const g=all.find(x=>x.id===c.id)||PRODUCTS[0];return `<div class="row" style="gap:10px;padding:8px 0"><div style="width:56px;height:56px;border-radius:8px;background:${g.bg};display:flex;align-items:center;justify-content:center;font-size:30px">${g.e}</div><div class="grow"><div style="font-size:13px;font-weight:600" class="ell">${g.n}</div><div class="tiny muted">${S.spec}</div></div><div style="text-align:right"><div>${money(g.p)}</div><div class="tiny muted">×${c.q}</div></div></div>`}).join('')}
+     <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:6px;font-size:13px">
+       <div class="between" style="padding:4px 0"><span class="muted">商品金额</span><span>¥${subtotal}</span></div>
+       <div class="between" style="padding:4px 0"><span class="muted">配送费</span><span>${fee?'¥'+fee:'免运费'}</span></div>
+       <div class="between" style="padding:4px 0"><span class="muted">优惠券</span><span class="price">-¥${S.coupon==='不使用的优惠券'?0:(S.coupon==='立减5'?5:10)}</span></div>
+     </div>
+   </div>
+   <div class="card" style="padding:4px 14px">
+     <div class="fitem" style="padding:14px 0">${I('truck',18)}<label style="width:auto">配送方式</label><div class="grow tr" style="text-align:right;font-size:13px;font-weight:600" onclick="pickDelivery()">${S.checkoutDelivery} ${I('chevron',14)}</div></div>
+     <div class="fitem" style="padding:14px 0;border-bottom:0">${I('gift',18)}<label style="width:auto">优惠券</label><div class="grow" style="text-align:right;font-size:13px" onclick="go('coupons')">${S.coupon} ${I('chevron',14)}</div></div>
+   </div>
+   <div class="card" style="padding:4px 14px"><div class="fitem" style="border:0;padding:14px 0"><label style="width:auto">订单备注</label><input style="text-align:right;font-size:13px" placeholder="选填，如指定送达时间" id="remark"></div></div>
+   <div style="background:#FFF8EE;color:#9A6A22;border-radius:10px;padding:11px 12px;font-size:11px;line-height:1.7">${I('shield',14)} 资金安全：本订单由支付机构直接分账至连锁店 / 商户账户，总平台不经手资金归集。</div>
+  </div>`;
+ },
+ bottom(){const all=PRODUCTS.concat(Object.values(MPRODUCTS).flat());const subtotal=(S.cart.length?S.cart:[{id:'p1',q:1},{id:'p6',q:1}]).reduce((s,c)=>s+(all.find(x=>x.id===c.id)||{p:0}).p*c.q,0);const fee=S.checkoutDelivery==='同城快送'?3:0;const discount=S.coupon==='不使用的优惠券'?0:(S.coupon==='立减5'?5:10);
+  return `<div class="grow"><span class="muted tiny">实付款 </span>${money(Math.max(0,subtotal+fee-discount))}</div><button class="btn pri" onclick="submitOrder()">提交订单</button>`}
+};
+function pickDelivery(){
+ openSheet('选择配送方式',`<div class="specbox" style="box-shadow:none;padding:0">
+  ${['快递邮寄','一件代发','同城快送'].map(d=>`<div class="ditem" onclick="S.checkoutDelivery='${d}';closeSheet();rerender()"><div><div class="dn">${d}</div><div class="dc">${d==='同城快送'?'商户自配送 / 第三方配送，30-50分钟达':'由连锁店或供应链发货，2-5日达'}</div></div><div class="radio ${S.checkoutDelivery===d?'on':''}"></div></div>`).join('')}</div>`,'');
+}
+function submitOrder(){
+ if(S.offline){toast('网络不稳定，订单已保存为本地草稿，恢复后自动提交');return}
+ go('pay');
+}
+
+/* ============ PAGE: pay (Task) ============ */
+PAGES.pay={level:'task',title:'支付订单',
+ render(){
+  const all=PRODUCTS.concat(Object.values(MPRODUCTS).flat());
+  const goods=S.cart.length?S.cart:[{id:'p1',q:1},{id:'p6',q:1}];
+  const subtotal=goods.reduce((s,c)=>s+(all.find(x=>x.id===c.id)||{p:0}).p*c.q,0);
+  const fee=S.checkoutDelivery==='同城快送'?3:0;const discount=S.coupon==='不使用的优惠券'?0:(S.coupon==='立减5'?5:10);
+  const pay=Math.max(0,subtotal+fee-discount);
+  return `<div style="text-align:center;padding:34px 0 20px"><div class="tiny muted">订单应付金额</div><div style="font-size:38px;font-weight:800;color:var(--brand);margin-top:6px">¥${pay}</div></div>
+  <div class="card" style="margin:0 14px;padding:4px 14px">
+   ${[['微信支付','💚','推荐，支持分账至子商户号'],['银行卡支付','💳','储蓄卡 / 信用卡']].map(m=>`<div class="fitem" onclick="S.payMethod='${m[0]}';rerender()" style="padding:14px 0"><span style="font-size:22px">${m[1]}</span><div class="grow"><div style="font-size:14px">${m[0]}</div><div class="tiny muted">${m[2]}</div></div><div class="radio ${S.payMethod===m[0]?'on':''}"></div></div>`).join('')}
+  </div>
+  <div class="card" style="margin:12px 14px;padding:14px"><div class="sec-t"><h3>${I('shield',18)} 合规分账说明</h3></div>
+   <div style="font-size:12px;color:var(--text2);line-height:1.9">1. 总平台按配置比例抽取交易提点<br>2. 区县连锁店抽取入驻商户订单提点<br>3. 剩余资金由支付机构直接分账至实际收款主体<br><span style="color:var(--brand)">全程不经总平台账户，规避二清风险</span></div>
+  </div>
+  <div class="tiny muted" style="text-align:center;margin-top:16px;padding:0 24px">支付即表示同意《用户服务协议》与《同城交易规则》</div>`;
+ },
+ bottom(){return `<div class="grow"><span class="muted tiny">待支付</span> <span id="payAmt" style="color:var(--brand);font-size:17px;font-weight:700"></span></div><button class="btn pri" onclick="payNow()">确认支付</button>`},
+ onShow(){const el=document.getElementById('payAmt');if(el){const all=PRODUCTS.concat(Object.values(MPRODUCTS).flat());const goods=S.cart.length?S.cart:[{id:'p1',q:1},{id:'p6',q:1}];const subtotal=goods.reduce((s,c)=>s+(all.find(x=>x.id===c.id)||{p:0}).p*c.q,0);const fee=S.checkoutDelivery==='同城快送'?3:0;const dis=S.coupon==='不使用的优惠券'?0:(S.coupon==='立减5'?5:10);el.textContent='¥'+Math.max(0,subtotal+fee-dis)}}
+};
+function payNow(){toast('支付成功，正在跳转…');setTimeout(()=>{S.cart=[];go('paySuccess')},700)}
+
+/* ============ PAGE: paySuccess (Task) ============ */
+PAGES.paySuccess={level:'task',title:'支付结果',
+ sbColor:'var(--brand)',sbLight:true,
+ render(){return `<div style="background:linear-gradient(135deg,#E8622C,#FF9A2E);color:#fff;text-align:center;padding:44px 20px 40px">
+   <div style="font-size:56px">✅</div><h2 style="font-size:21px;margin-top:10px">支付成功</h2><p style="font-size:12px;opacity:.9;margin-top:6px">订单已提交，商家将尽快为您处理</p></div>
+  <div class="card" style="margin:-20px 14px 0;position:relative;padding:16px">
+   <div class="between"><span class="muted tiny">订单编号</span><span class="tiny">TK20261128008</span></div>
+   <div class="between" style="margin-top:10px"><span class="muted tiny">配送方式</span><span class="tiny">${S.checkoutDelivery}</span></div>
+   <div class="between" style="margin-top:10px"><span class="muted tiny">分账状态</span><span class="tag g">支付机构自动分账中</span></div>
+  </div>
+  <div style="padding:20px 14px;display:flex;gap:10px"><button class="btn ghost" onclick="rootTo('home')">返回首页</button><button class="btn pri" onclick="rootTo('orders')">查看订单</button></div>`}
+};
+
+/* ============ PAGE: orders (Root) ============ */
+PAGES.orders={level:'root',title:'订单',
+ render(){
+  const tabs=[['all','全部'],['pending_pay','待付款'],['pending_ship','待发货'],['shipping','配送中'],['done','已完成'],['aftersale','售后']];
+  let list=S.orderTab==='all'?ORDERS:ORDERS.filter(o=>o.status===S.orderTab);
+  return `<div style="background:#fff;padding:12px 14px"><div class="searchbar">${I('search',17)}<input placeholder="搜索订单编号 / 商品" ></div></div>
+  <div class="utabs">${tabs.map(t=>`<div class="ut ${S.orderTab===t[0]?'on':''}" onclick="S.orderTab='${t[0]}';rerender()">${t[1]}</div>`).join('')}</div>
+  <div style="padding:12px 14px;display:flex;flex-direction:column;gap:12px">
+   ${list.length?list.map(o=>`<div class="card" style="padding:14px">
+     <div class="between" style="padding-bottom:10px;border-bottom:1px solid var(--line)"><div class="tiny muted">${o.time}</div><div style="color:var(--brand);font-size:13px;font-weight:700">${o.statusText}</div></div>
+     <div onclick="go('orderDetail',{id:'${o.id}'})" style="padding:10px 0">
+       <div class="row" style="gap:6px;margin-bottom:8px"><span class="tag ${o.type==='city'?'':'g'}">${o.type==='city'?'同城快送':'快递邮寄'}</span><span style="font-size:13px;font-weight:600">${o.shop}</span>${I('chevron',14)}</div>
+       ${o.items.map(it=>`<div class="row" style="gap:10px;padding:4px 0"><div style="width:52px;height:52px;border-radius:8px;background:#F7F5F1;display:flex;align-items:center;justify-content:center;font-size:28px">${it.e}</div><div class="grow"><div style="font-size:13px" class="ell">${it.n}</div><div class="tiny muted">×${it.q}</div></div><div>${money(it.p)}</div></div>`).join('')}
+     </div>
+     <div class="between" style="border-top:1px solid var(--line);padding-top:10px"><span class="tiny muted">共 ${o.items.reduce((a,i)=>a+i.q,0)} 件商品</span><div class="row" style="gap:8px">${o.status==='pending_pay'?'<button class="btn ghost" style="height:32px;font-size:12px;padding:0 12px" onclick="toast(\'演示：取消订单\')">取消订单</button><button class="btn pri" style="height:32px;font-size:12px;padding:0 14px" onclick="toast(\'演示：跳转支付\')">去付款</button>':o.status==='shipping'?'<button class="btn ghost" style="height:32px;font-size:12px;padding:0 12px" onclick="toast(\'演示：查看配送\')">查看配送</button><button class="btn pri" style="height:32px;font-size:12px;padding:0 14px" onclick="toast(\'演示：确认收货\')">确认收货</button>':o.status==='done'?'<button class="btn ghost" style="height:32px;font-size:12px;padding:0 12px" onclick="go(\'afterSale\',{id:\''+o.id+'\'})">申请售后</button><button class="btn plain" style="height:32px;font-size:12px;padding:0 14px" onclick="toast(\'演示：再次购买\')">再次购买</button>':''}</div></div>
+   </div>`).join(''):`<div class="empty"><div class="ee">📋</div><p>暂无相关订单</p><button class="btn ghost" onclick="rootTo('home')">去逛逛</button></div>`}
+  </div>`;
+ }
+};
+
+/* ============ PAGE: orderDetail (Task) ============ */
+PAGES.orderDetail={level:'task',title:'订单详情',
+ render(p){
+  const o=ORDERS.find(x=>x.id===p.id)||ORDERS[0];
+  const steps=o.type==='city'
+   ?[['订单已支付','支付机构分账完成',true],['商户已接单','商家已开始备货',true],['配送中',o.courier||'配送员正在途中',true],['确认收货','收货后订单完成',false]]
+   :[['订单已支付','支付机构分账完成',true],['连锁店已发货','快递已揽收',true],['运输中','预计 2-5 日送达',true],['确认收货','收货后订单完成',false]];
+  return `<div class="stbanner" style="background:${o.bg}"><div class="si">${o.status==='shipping'?'🛵':o.status==='done'?'✅':o.status==='pending_pay'?'⏰':'🔄'}</div><div><h2>${o.statusText}</h2><p>${o.status==='shipping'?(o.type==='city'?'配送员 '+o.courier:'快递运输中'):o.status==='done'?'订单已完成，感谢您的购买':'订单状态将实时更新'}</p></div></div>
+  <div class="card" style="margin:12px 14px;padding:14px"><div class="sec-t"><h3>物流 / 配送进度</h3></div><div class="tl">${steps.map((s,i)=>`<div class="ti ${s[2]?'on':''}"><div class="dot"></div><div class="tt"><b>${s[0]}</b><div class="tm">${s[1]}</div></div></div>`).join('')}</div></div>
+  <div class="card" style="margin:12px 14px;padding:14px"><div class="row" style="gap:6px;margin-bottom:8px"><span class="tag ${o.type==='city'?'':'g'}">${o.type==='city'?'同城快送':'快递邮寄'}</span><span style="font-weight:600">${o.shop}</span></div>
+   ${o.items.map(it=>`<div class="row" style="gap:10px;padding:6px 0"><div style="width:56px;height:56px;border-radius:8px;background:#F7F5F1;display:flex;align-items:center;justify-content:center;font-size:30px">${it.e}</div><div class="grow"><div style="font-size:13px">${it.n}</div><div class="tiny muted">×${it.q}</div></div><div>${money(it.p)}</div></div>`).join('')}
+   <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:10px"><div class="between tiny"><span class="muted">订单编号</span><span>${o.id}</span></div><div class="between tiny" style="margin-top:6px"><span class="muted">下单时间</span><span>${o.time}</span></div><div class="between" style="margin-top:10px"><span>实付款</span>${money(o.total)}</div></div>
+  </div>
+  <div class="card" style="margin:12px 14px;padding:14px"><div class="sec-t"><h3>${I('shield',18)} 分账明细</h3></div>
+   <div class="tiny muted" style="line-height:1.9">总平台提点（已扣） · 连锁店提点（已扣）<br>剩余货款已由支付机构直接分账至实际收款主体</div>
+   <div style="margin-top:8px"><span class="tag g">合规分账 · 无二清风险</span></div>
+  </div>
+  <div style="height:16px"></div>`;
+ },
+ bottom(p){return `<button class="btn ghost" onclick="go('service')">联系客服</button><button class="btn pri" onclick="${(ORDERS.find(x=>x.id===p.id)||ORDERS[0]).status==='done'?"go('afterSale',{id:'"+p.id+"'})":"toast('演示：确认收货')"}">${(ORDERS.find(x=>x.id===p.id)||ORDERS[0]).status==='done'?'申请售后':'确认收货'}</button>`}
+};
+
+/* ============ PAGE: afterSale (Task) ============ */
+PAGES.afterSale={level:'task',title:'申请售后',
+ render(){return `<div class="card" style="margin:12px 14px;padding:4px 14px">
+   <div class="fitem" style="padding:14px 0"><label>售后类型</label><div class="chips"><span class="chip on" onclick="chipOne(this)">仅退款</span><span class="chip" onclick="chipOne(this)">退货退款</span></div></div>
+   <div class="fitem" style="padding:14px 0"><label>售后原因</label><div class="grow tr" style="text-align:right;font-size:13px" onclick="openSheet('选择售后原因','<div class=&quot;specbox&quot; style=&quot;box-shadow:none;padding:0&quot;>'+['商品质量问题','商品与描述不符','少件 / 漏发','配送超时','其他原因'].map(r=>'<div class=&quot;ditem&quot; onclick=&quot;closeSheet()&quot;><div class=&quot;dn&quot;>'+r+'</div>'+I(&quot;chevron&quot;,16)+'</div>').join('')+'</div>','')">商品质量问题 ${I('chevron',14)}</div></div>
+   <div class="fitem" style="padding:14px 0;border:0;display:block"><div style="margin-bottom:8px;color:var(--text2);font-size:13px">问题描述</div><textarea placeholder="请描述您遇到的问题（选填）"></textarea></div>
+  </div>
+  <div class="card" style="margin:12px 14px;padding:14px"><div class="sec-t"><h3>上传凭证</h3><span>最多 3 张</span></div>
+   <div style="display:flex;gap:10px"><div style="width:78px;height:78px;border:1px dashed #D5D0C8;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text3);gap:4px" onclick="toast('演示：调用相册 / 相机')">${I('camera',22)}<span class="mini">添加图片</span></div></div>
+   <div class="tiny muted" style="margin-top:10px">权限说明：仅在您点击上传时申请相册 / 相机权限，拒绝后仍可通过文字描述提交。</div>
+  </div>
+  <div style="padding:0 14px"><div class="notice" style="margin:0">${I('info',15)} 售后申请由所属区县连锁店审核处理，平台不直接介入资金判定。</div></div>`;
+ },
+ bottom(){return `<button class="btn pri" style="width:100%" onclick="toast('售后申请已提交，等待商家处理');back()">提交申请</button>`}
+};
+
+/* ============ PAGE: mine (Root) ============ */
+PAGES.mine={level:'root',title:'我的',
+ render(){return `<div style="background:linear-gradient(135deg,#E8622C,#FF9A2E);padding:24px 16px 42px;color:#fff;display:flex;align-items:center;gap:12px">
+   <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:28px">👤</div>
+   <div><div style="font-size:17px;font-weight:700">李明</div><div style="font-size:12px;opacity:.9;margin-top:3px">138****1234 · ${S.district}</div></div>
+   <div style="margin-left:auto" onclick="go('address')">${I('edit',20)}</div>
+  </div>
+  <div class="card" style="margin:-24px 14px 0;position:relative;padding:14px">
+   <div class="between"><div style="text-align:center;flex:1" onclick="rootTo('orders')"><div style="font-size:20px">💰</div><div class="tiny muted">待付款</div></div><div style="text-align:center;flex:1" onclick="rootTo('orders')"><div style="font-size:20px">📦</div><div class="tiny muted">待收货</div></div><div style="text-align:center;flex:1" onclick="rootTo('orders')"><div style="font-size:20px">✅</div><div class="tiny muted">已完成</div></div><div style="text-align:center;flex:1" onclick="rootTo('orders')"><div style="font-size:20px">🔄</div><div class="tiny muted">售后</div></div></div>
+  </div>
+  <div class="card" style="margin:12px 14px;padding:4px 14px">
+   ${[['gift','我的优惠券','coupons','2 张可用'],['location','收货地址管理','address',''],['truck','配送偏好设置','','同城 / 快递'],['message','联系客服','service','']].map(r=>`<div class="fitem" onclick="${r[2]?"go('"+r[2]+"')":"toast('演示：配送偏好设置')"}" style="padding:14px 0">${I(r[0],19)}<label style="width:auto;color:var(--text);font-size:14px">${r[1]}</label><div class="grow tr" style="text-align:right;font-size:12px;color:var(--text2)">${r[3]} ${I('chevron',14)}</div></div>`).join('')}
+  </div>
+  <div class="card" style="margin:12px 14px;padding:4px 14px">
+   <div class="fitem" onclick="go('spec')" style="padding:14px 0;border:0">${I('info',19)}<label style="width:auto;color:var(--text);font-size:14px">原型说明与研发交接</label><div class="grow tr" style="text-align:right">${I('chevron',14)}</div></div>
+  </div>
+  <div style="padding:14px"><div class="wrap" style="background:#F3F1ED;border-radius:10px;padding:12px;font-size:11px;color:var(--text2);line-height:1.7">当前演示区县：<b>${S.district}</b> · 网络状态：${S.offline?'弱网（模拟）':'正常'}<br>演示数据均为通用身份，与真实个人信息无关。</div></div>`;
+ }
+};
+
+/* ============ PAGE: address (Task) ============ */
+PAGES.address={level:'task',title:'收货地址',
+ render(){return `<div style="padding:12px 14px;display:flex;flex-direction:column;gap:0">
+   ${ADDRESSES.map(a=>`<div class="addr ${S.addr===a.id?'on':''}" onclick="S.addr='${a.id}';toast('已选择该地址');back()"><div class="an">${a.n} <span class="muted" style="font-weight:400">${a.p}</span> ${a.def?'<span class="tag">默认</span>':''}<span class="tag gray">${a.tag}</span></div><div class="aa">${a.a}</div><div class="ab"><span onclick="event.stopPropagation();go('addressEdit',{id:'${a.id}'})">${I('edit',13)} 编辑</span><span onclick="event.stopPropagation();toast('演示：删除地址')">${I('trash',13)} 删除</span>${S.addr===a.id?'<span style="margin-left:auto;color:var(--brand)">✓ 当前选中</span>':''}</div></div>`).join('')}
+  </div>`;
+ },
+ bottom(){return `<button class="btn pri" style="width:100%" onclick="go('addressEdit',{})">+ 新增收货地址</button>`}
+};
+
+/* ============ PAGE: addressEdit (Task) ============ */
+PAGES.addressEdit={level:'task',title:'新增收货地址',
+ render(){return `<div class="form" style="padding-top:12px">
+   <div class="fitem"><label>收货人 <span class="req">*</span></label><input id="afName" placeholder="请输入姓名" value="李明"></div>
+   <div class="fitem"><label>手机号 <span class="req">*</span></label><input id="afPhone" placeholder="请输入手机号" value="13800001234"></div>
+   <div class="fitem"><label>所在地区 <span class="req">*</span></label><div class="grow tr" style="text-align:right" onclick="toast('演示：选择省市区')">湖南省 长沙市 ${S.district} ${I('chevron',14)}</div></div>
+   <div class="fitem"><label>详细地址 <span class="req">*</span></label><input id="afAddr" placeholder="街道、门牌号" value="人民中路 168 号"></div>
+   <div class="fitem" style="border:0"><label>标签</label><div class="chips"><span class="chip on" onclick="chipOne(this)">家</span><span class="chip" onclick="chipOne(this)">公司</span><span class="chip" onclick="chipOne(this)">学校</span></div></div>
+   <div style="margin-top:16px;background:#F7F5F1;border-radius:10px;padding:12px;font-size:11px;color:var(--text2)">${I('shield',14)} 收货信息仅用于订单配送，不会用于其他用途。</div>
+  </div>`;
+ },
+ bottom(){return `<button class="btn pri" style="width:100%" onclick="saveAddr()">保存地址</button>`}
+};
+function saveAddr(){const n=document.getElementById('afName'),p=document.getElementById('afPhone'),a=document.getElementById('afAddr');if(!n.value.trim()){toast('请填写收货人');return}if(!/^1\d{10}$/.test(p.value)){toast('请输入正确的手机号');return}if(!a.value.trim()){toast('请填写详细地址');return}ADDRESSES.push({id:String(ADDRESSES.length+1),n:n.value,p:p.value.slice(0,3)+'****'+p.value.slice(7),a:'湖南省长沙市'+S.district+a.value,tag:'家',def:false});toast('地址已保存');back()}
+
+/* ============ PAGE: coupons (Task) ============ */
+PAGES.coupons={level:'task',title:'我的优惠券',
+ render(){return `<div class="wrap" style="padding-top:14px">
+   ${COUPONS.map((c,i)=>`<div class="coupon ${i===2?'used':''}" onclick="S.coupon='${c.v}';toast('已选择：${c.n}');back()"><div class="cl"><b>¥${c.v.includes('减')?c.v.match(/\d+/)[0]:c.v.match(/\d+/)[0]}</b><span>${c.v.includes('满')?'满减券':'立减券'}</span></div><div class="cr"><h4>${c.n}</h4><p>${c.d}</p><div style="margin-top:8px"><span class="tag">${i===2?'同城专享':'通用'}</span></div></div></div>`).join('')}
+   <div class="tiny muted" style="text-align:center;margin-top:16px">优惠券由所属区县连锁店发放，规则以券面说明为准</div>
+  </div>`;
+ }
+};
+
+/* ============ PAGE: service (Task) ============ */
+PAGES.service={level:'task',title:'在线客服',
+ render(){return `<div style="background:#F6F4EF;padding:14px;min-height:400px">
+   <div class="chatmsg"><div class="av">🎧</div><div class="bub">您好，这里是${S.district}连锁店客服，请问有什么可以帮您？</div></div>
+   <div class="chatmsg me"><div class="av">👤</div><div class="bub">我想问下同城快送的配送范围</div></div>
+   <div class="chatmsg"><div class="av">🎧</div><div class="bub">目前支持本区县内入驻商户配送，一般 30-50 分钟送达。订单由商户自配送或呼叫第三方配送。</div></div>
+   <div class="chatmsg"><div class="av">🎧</div><div class="bub">商品相关售后问题由所属连锁店处理，平台负责规则监管与资金合规分账。</div></div>
+  </div>`;
+ },
+ bottom(){return `<input style="flex:1;height:40px;background:#F3F1ED;border-radius:20px;padding:0 14px;font-size:13px" placeholder="请输入咨询内容" id="chatInput"><button class="btn pri" style="padding:0 16px" onclick="toast('演示：消息已发送')">发送</button>`}
+};
+
+/* ============ PAGE: district (Immersive) ============ */
+PAGES.district={level:'task',title:'选择区县',
+ render(){return `<div style="padding:16px 14px">
+   <div class="card" style="padding:14px;margin-bottom:14px"><div class="between"><div class="row" style="gap:8px">${I('location',20)}<div><div style="font-weight:700;font-size:14px">${S.locationDenied?'定位权限已拒绝':'自动定位'} ${S.district}</div><div class="tiny muted" style="margin-top:3px">${S.locationDenied?'请在下方手动选择区县连锁店':'已按最近距离匹配到对应区县运营主体'}</div></div></div><button class="btn ghost" style="height:32px;font-size:12px;padding:0 12px" onclick="S.locationDenied=true;rerender();toast('已模拟拒绝定位权限')">模拟拒绝</button></div></div>
+   ${S.locationDenied?`<div class="notice" style="margin:0 0 12px">${I('info',15)} 定位权限被拒绝后您仍可手动选择区县，功能不受影响。</div>`:''}
+   <div class="card" style="padding:0 14px">${DISTRICTS.map(d=>`<div class="ditem" onclick="S.district='${d.n}';S.selectedDistrict='${d.n}';S.districtReady=true;S.locationDenied=false;back();toast('已切换至'+d.n)" style="padding:14px 0"><div class="grow"><div class="dn">${d.n}连锁店</div><div class="dc">${d.s}</div></div><div class="radio ${S.district===d.n?'on':''}"></div></div>`).join('')}</div>
+   <div class="tiny muted" style="margin-top:14px;line-height:1.7;text-align:center">按用户定位匹配对应区县，交界位置按距离最近连锁店匹配<br>各区县主体独立核算、自主经营</div>
+  </div>`;
+ }
+};
+
+/* ============ PAGE: search (Task) ============ */
+PAGES.search={level:'task',title:'搜索',
+ render(){return `<div style="background:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center">
+   <div class="searchbar" style="flex:1">${I('search',17)}<input id="searchInput" placeholder="搜索商品 / 商户 / 品类" oninput="doSearch(this.value)"></div><button class="btn pri" style="height:38px;padding:0 16px" onclick="doSearch(document.getElementById('searchInput').value)">搜索</button>
+  </div>
+  <div id="searchResult" style="padding:14px">
+   <div class="sec-t"><h3>热门搜索</h3></div><div class="chips">${['抽纸','调和油','方便面','同城快送','洗衣液','礼盒'].map(k=>`<span class="chip" onclick="document.getElementById('searchInput').value='${k}';doSearch('${k}')">${k}</span>`).join('')}</div>
+   <div style="margin-top:20px" class="sec-t"><h3>猜你喜欢</h3></div><div class="pgrid" style="padding:0">${PRODUCTS.slice(0,4).map(pcardHTML).join('')}</div>
+  </div>`;
+ }
+};
+function doSearch(v){
+ const box=document.getElementById('searchResult');if(!box)return;
+ if(!v.trim()){box.innerHTML='<div class="sec-t"><h3>热门搜索</h3></div><div class="chips">'+['抽纸','调和油','方便面','同城快送','洗衣液','礼盒'].map(k=>'<span class="chip" onclick="this.parentNode.parentNode.querySelector(\'input\')">'+k+'</span>').join('')+'</div>';return}
+ const all=PRODUCTS.concat(Object.values(MPRODUCTS).flat());
+ const rs=all.filter(x=>x.n.includes(v));const ms=MERCHANTS.filter(m=>m.n.includes(v));
+ box.innerHTML='<div class="sec-t"><h3>搜索结果</h3><span>找到 '+(rs.length+ms.length)+' 条</span></div>'+
+  (ms.length?'<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">'+ms.map(merchantHTML).join('')+'</div>':'')+
+  (rs.length?'<div class="pgrid" style="padding:0">'+rs.map(pcardHTML).join('')+'</div>':'<div class="empty"><div class="ee">🔍</div><p>未找到相关商品，换个关键词试试</p></div>');
+}
+
+/* ============ PAGE: spec (Task) - 研发交接 ============ */
+PAGES.spec={level:'task',title:'原型说明与研发交接',
+ render(){return `<div style="padding:12px 14px">
+  <div class="specbox"><h4>一、产品定位与移动任务</h4><ul>
+   <li><b>服务对象：</b>C 端消费者（区县本地日常生活购物）</li>
+   <li><b>核心移动任务：</b>定位匹配区县 → 浏览连锁店与入驻商户 → 下单同城快送 / 邮寄 → 跟踪配送 → 售后</li>
+   <li><b>业务闭环：</b>定位匹配 → 发现 → 下单支付 → 履约配送 → 确认收货 → 售后 → 复购</li>
+   <li><b>四层架构：</b>供应链 → 总平台 → 区县连锁店 → 入驻商户（本原型为 C 端用户端）</li>
+  </ul></div>
+  <div class="specbox"><h4>二、黄金任务流</h4><ul>
+   <li>打开小程序 → 自动定位匹配区县 → 连锁店首页 → 同城快送专区 → 商户店铺 → 商品详情 → 加购 → 确认订单 → 支付 → 配送跟踪 → 确认收货</li>
+   <li><b>中断恢复点：</b>定位拒绝（可手动选区县）、弱网提交（本地草稿）、支付失败（订单待付款入口）</li>
+  </ul></div>
+  <div class="specbox"><h4>三、设备能力与权限</h4><table>
+   <tr><th>能力</th><th>使用场景</th><th>授权时机</th><th>拒绝降级</th></tr>
+   <tr><td>定位</td><td>匹配区县连锁店</td><td>进入首页前说明用途</td><td>手动选择区县</td></tr>
+   <tr><td>相机/相册</td><td>售后上传凭证</td><td>点击上传时</td><td>文字描述提交</td></tr>
+   <tr><td>支付</td><td>订单支付</td><td>提交订单后</td><td>待付款订单入口</td></tr>
+  </table></div>
+  <div class="specbox"><h4>四、页面层级与路由</h4><table>
+   <tr><th>页面</th><th>层级</th><th>RootNav</th><th>返回目标</th></tr>
+   <tr><td>首页/分类/同城快送/订单/我的</td><td>root</td><td>显示</td><td>—</td></tr>
+   <tr><td>店铺/商品/购物车/确认订单/支付/订单详情/售后/地址/搜索</td><td>task</td><td>隐藏</td><td>上一页</td></tr>
+   <tr><td>定位选择</td><td>task</td><td>隐藏</td><td>来源页</td></tr>
+  </table></div>
+  <div class="specbox"><h4>五、核心业务规则</h4><ul>
+   <li>入驻商户<b>仅售自有商品</b>、仅同城快送，系统层面禁止上架供应链商品</li>
+   <li>区县连锁店可售自有商品（邮寄/一件代发/同城）+ 供应链选品（邮寄/一件代发）</li>
+   <li>总平台不开自营店、不直接卖货，仅按交易流水提点</li>
+   <li>三级分账：总平台提点 → 连锁店提点 → 剩余归实际收款主体；不经平台账户，规避二清</li>
+   <li>品类覆盖日常生活消费品，违禁品类由运营审核管控</li>
+  </ul></div>
+  <div class="specbox"><h4>六、状态与弱网</h4><ul>
+   <li>已覆盖：Loading/Skeleton、Empty、定位拒绝、弱网草稿、支付中、配送进度、售后中</li>
+   <li>弱网提示：在「我的」页可模拟网络状态切换，提交订单时本地保存草稿</li>
+   <li>演示数据均为通用身份（李明等），无真实个人信息</li>
+  </ul></div>
+  <div class="specbox"><h4>七、待研发确认</h4><ul>
+   <li>分账比例与结算周期（运营侧后续确认）</li>
+   <li>第三方配送（达达等）接口对接与费用承担规则</li>
+   <li>手动切换区县是否开放（依运营需求）</li>
+   <li>供应链货款结算（线下对公/预充值）与 C 端资金物理隔离方案</li>
+  </ul></div>
+  <div style="text-align:center;color:var(--text3);font-size:11px;padding:12px">高保真可交互原型 · 仅供产品推演与研发交接使用</div>
+ </div>`;
+ }
+};
+
+/* ============ boot ============ */
+(function(){const t=new Date();document.getElementById('clock').textContent=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0');render()})();
+</script>
+</body>
+</html>
